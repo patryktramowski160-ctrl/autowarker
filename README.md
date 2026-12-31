@@ -23,3 +23,5 @@ This is an early development build, not a finished autonomous worker. It does no
 The GitHub Actions workflow in `.github/workflows/build.yml` is intended to compile the mod with Java 21 and publish a build artifact.
 
 Build verification is still pending.
+
+Latest source changes include fixes for the registry identifier and block lookup APIs. Build verification is being rerun.
