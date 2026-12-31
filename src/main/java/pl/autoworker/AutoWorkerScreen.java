@@ -1,96 +1,84 @@
 package pl.autoworker;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class AutoWorkerScreen extends Screen {
-    private TextFieldWidget blockIdField;
+    private EditBox blockIdField;
 
     public AutoWorkerScreen() {
-        super(Text.literal("AutoWorker"));
+        super(Component.literal("AutoWorker"));
     }
 
     @Override
     protected void init() {
         int centerX = this.width / 2;
-        blockIdField = new TextFieldWidget(
-                this.textRenderer,
-                centerX - 100,
-                this.height / 2 - 45,
-                200,
-                20,
-                Text.literal("Block ID")
-        );
+        blockIdField = new EditBox(this.font, centerX - 100, this.height / 2 - 48,
+                200, 20, Component.literal("Block ID"));
         blockIdField.setMaxLength(128);
-        blockIdField.setText(AutoWorkerConfig.targetBlockId);
-        this.addDrawableChild(blockIdField);
+        blockIdField.setValue(AutoWorkerConfig.targetBlockId);
+        this.addRenderableWidget(blockIdField);
 
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("Save block"),
+        this.addRenderableWidget(Button.builder(Component.literal("Zapisz blok"),
                 button -> {
-                    String value = blockIdField.getText().trim();
-                    if (!value.isEmpty() && value.contains(":")) {
+                    String value = blockIdField.getValue().trim();
+                    if (value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
                         AutoWorkerConfig.targetBlockId = value;
                     }
-                }
-        ).dimensions(centerX - 100, this.height / 2 - 15, 200, 20).build());
+                }).bounds(centerX - 100, this.height / 2 - 20, 200, 20).build());
 
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal(miningButtonText()),
+        this.addRenderableWidget(Button.builder(Component.literal(miningButtonText()),
                 button -> {
                     AutoWorkerConfig.miningEnabled = !AutoWorkerConfig.miningEnabled;
-                    button.setMessage(Text.literal(miningButtonText()));
-                }
-        ).dimensions(centerX - 100, this.height / 2 + 15, 200, 20).build());
+                    button.setMessage(Component.literal(miningButtonText()));
+                }).bounds(centerX - 100, this.height / 2 + 8, 200, 20).build());
 
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal(avoidPlayersButtonText()),
+        this.addRenderableWidget(Button.builder(Component.literal(avoidPlayersButtonText()),
                 button -> {
                     AutoWorkerConfig.avoidPlayers = !AutoWorkerConfig.avoidPlayers;
-                    button.setMessage(Text.literal(avoidPlayersButtonText()));
-                }
-        ).dimensions(centerX - 100, this.height / 2 + 45, 200, 20).build());
+                    button.setMessage(Component.literal(avoidPlayersButtonText()));
+                }).bounds(centerX - 100, this.height / 2 + 36, 200, 20).build());
 
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("Close"),
-                button -> this.close()
-        ).dimensions(centerX - 100, this.height / 2 + 80, 200, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Zamknij"),
+                button -> this.onClose())
+                .bounds(centerX - 100, this.height / 2 + 66, 200, 20).build());
     }
 
     private static String miningButtonText() {
-        return "Mining: " + (AutoWorkerConfig.miningEnabled ? "ON" : "OFF");
+        return "Kopanie: " + (AutoWorkerConfig.miningEnabled ? "WŁ." : "WYŁ.");
     }
 
     private static String avoidPlayersButtonText() {
-        return "Avoid player hitboxes: " + (AutoWorkerConfig.avoidPlayers ? "ON" : "OFF");
+        return "Omijaj graczy: " + (AutoWorkerConfig.avoidPlayers ? "WŁ." : "WYŁ.");
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
-        super.render(context, mouseX, mouseY, delta);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        this.renderBackground(graphics, mouseX, mouseY, delta);
+        super.render(graphics, mouseX, mouseY, delta);
 
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title,
-                this.width / 2, 22, 0xFFFFFF);
-
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 22, 0xFFFFFF);
         String first = AutoWorkerClient.getFirstCorner() == null
-                ? "First corner: not selected"
-                : "First corner: " + AutoWorkerClient.getFirstCorner().toShortString();
+                ? "Pierwszy róg: nie wybrano"
+                : "Pierwszy róg: " + AutoWorkerClient.getFirstCorner().toShortString();
         String second = AutoWorkerClient.getSecondCorner() == null
-                ? "Second corner: not selected"
-                : "Second corner: " + AutoWorkerClient.getSecondCorner().toShortString();
+                ? "Drugi róg: nie wybrano"
+                : "Drugi róg: " + AutoWorkerClient.getSecondCorner().toShortString();
 
-        context.drawCenteredTextWithShadow(this.textRenderer, first,
-                this.width / 2, this.height / 2 - 75, 0xDDDDDD);
-        context.drawCenteredTextWithShadow(this.textRenderer, second,
-                this.width / 2, this.height / 2 - 62, 0xDDDDDD);
+        graphics.drawCenteredString(this.font, first, this.width / 2,
+                this.height / 2 - 76, 0xDDDDDD);
+        graphics.drawCenteredString(this.font, second, this.width / 2,
+                this.height / 2 - 64, 0xDDDDDD);
+        graphics.drawCenteredString(this.font,
+                "Zaznacz rogi drewnianą siekierą (lewy i prawy przycisk).",
+                this.width / 2, this.height - 30, 0xAAAAAA);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }
