@@ -71,10 +71,19 @@ public final class AutoWorkerMiner {
         // This first version only mines blocks already within normal reach.
         // It does not attempt to walk/pathfind across the whole selection.
         if (distance > 25.0) {
-            stop(client);
+            // Walk toward the selected block instead of abandoning targets outside reach.
+            // This is direct steering, not a full A* pathfinder.
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    activeTarget.getX() + 0.5, activeTarget.getY() + 0.5, activeTarget.getZ() + 0.5);
+            client.options.keyUp.setDown(true);
+            client.options.keyJump.setDown(player.horizontalCollision && player.onGround());
+            client.gameMode.stopDestroyBlock();
+            startedTarget = null;
             return;
         }
 
+        client.options.keyUp.setDown(false);
+        client.options.keyJump.setDown(false);
         chooseTool(player, state);
         if (!activeTarget.equals(startedTarget)) {
             client.gameMode.stopDestroyBlock();
@@ -110,7 +119,7 @@ public final class AutoWorkerMiner {
                 AutoWorkerClient.getSecondCorner().getZ()), pz + 16);
 
         BlockPos best = null;
-        double bestDistance = 25.0;
+        double bestDistance = Double.POSITIVE_INFINITY;
 
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
@@ -218,6 +227,8 @@ public final class AutoWorkerMiner {
         if (client.gameMode != null) {
             client.gameMode.stopDestroyBlock();
         }
+        client.options.keyUp.setDown(false);
+        client.options.keyJump.setDown(false);
         activeTarget = null;
         startedTarget = null;
         scanCooldown = 0;
