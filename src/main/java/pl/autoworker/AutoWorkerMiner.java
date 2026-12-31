@@ -88,7 +88,7 @@ public final class AutoWorkerMiner {
         Identifier id = Identifier.tryParse(AutoWorkerConfig.targetBlockId);
         if (id == null) return null;
 
-        Block targetBlock = BuiltInRegistries.BLOCK.get(id);
+        Block targetBlock = BuiltInRegistries.BLOCK.get(id).map(reference -> reference.value()).orElse(Blocks.AIR);
         if (targetBlock == Blocks.AIR) return null;
 
         int px = player.blockPosition().getX();
