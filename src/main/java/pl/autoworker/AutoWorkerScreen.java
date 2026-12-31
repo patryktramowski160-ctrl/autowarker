@@ -27,18 +27,21 @@ public class AutoWorkerScreen extends Screen {
                     String value = blockIdField.getValue().trim();
                     if (value.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
                         AutoWorkerConfig.targetBlockId = value;
+                        AutoWorkerConfig.save();
                     }
                 }).bounds(centerX - 100, this.height / 2 - 20, 200, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(miningButtonText()),
                 button -> {
                     AutoWorkerConfig.miningEnabled = !AutoWorkerConfig.miningEnabled;
+                    AutoWorkerConfig.save();
                     button.setMessage(Component.literal(miningButtonText()));
                 }).bounds(centerX - 100, this.height / 2 + 8, 200, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal(avoidPlayersButtonText()),
                 button -> {
                     AutoWorkerConfig.avoidPlayers = !AutoWorkerConfig.avoidPlayers;
+                    AutoWorkerConfig.save();
                     button.setMessage(Component.literal(avoidPlayersButtonText()));
                 }).bounds(centerX - 100, this.height / 2 + 36, 200, 20).build());
 
