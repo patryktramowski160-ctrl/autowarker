@@ -3,25 +3,20 @@ package pl.autoworker;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.lwjgl.glfw.GLFW;
 
 public class AutoWorkerClient implements ClientModInitializer {
     private static KeyMapping openMenuKey;
     private static BlockPos firstCorner;
     private static BlockPos secondCorner;
+    private static boolean wasLeftDown;
+    private static boolean wasRightDown;
 
     @Override
     public void onInitializeClient() {
@@ -40,44 +35,34 @@ public class AutoWorkerClient implements ClientModInitializer {
             while (openMenuKey.consumeClick()) {
                 client.setScreen(new AutoWorkerScreen());
             }
+
+            if (client.player != null && client.level != null && client.screen == null) {
+                long window = client.getWindow().getWindow();
+                boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT)
+                        == GLFW.GLFW_PRESS;
+                boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+                        == GLFW.GLFW_PRESS;
+                boolean hasAxe = client.player.getMainHandItem().is(Items.WOODEN_AXE);
+
+                if (hasAxe && client.hitResult instanceof BlockHitResult hit
+                        && hit.getType() == HitResult.Type.BLOCK) {
+                    BlockPos pos = hit.getBlockPos().immutable();
+                    if (leftDown && !wasLeftDown) firstCorner = pos;
+                    if (rightDown && !wasRightDown) secondCorner = pos;
+                }
+                wasLeftDown = leftDown;
+                wasRightDown = rightDown;
+            } else {
+                wasLeftDown = false;
+                wasRightDown = false;
+            }
             AutoWorkerMiner.tick(client);
         });
-
-        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
-            Minecraft client = Minecraft.getInstance();
-            if (world.isClientSide()
-                    && player == client.player
-                    && player.getItemInHand(hand).is(Items.WOODEN_AXE)) {
-                firstCorner = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
-                return InteractionResult.FAIL;
-            }
-            return InteractionResult.PASS;
-        });
-
-        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            Minecraft client = Minecraft.getInstance();
-            if (world.isClientSide()
-                    && player == client.player
-                    && player.getItemInHand(hand).is(Items.WOODEN_AXE)) {
-                BlockPos pos = hitResult.getBlockPos();
-                secondCorner = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
-                return InteractionResult.FAIL;
-            }
-            return InteractionResult.PASS;
-        });
     }
 
-    public static BlockPos getFirstCorner() {
-        return firstCorner;
-    }
-
-    public static BlockPos getSecondCorner() {
-        return secondCorner;
-    }
-
-    public static boolean hasSelection() {
-        return firstCorner != null && secondCorner != null;
-    }
+    public static BlockPos getFirstCorner() { return firstCorner; }
+    public static BlockPos getSecondCorner() { return secondCorner; }
+    public static boolean hasSelection() { return firstCorner != null && secondCorner != null; }
 
     public static boolean isInsideSelection(BlockPos pos) {
         if (!hasSelection()) return false;
