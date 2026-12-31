@@ -4,12 +4,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityAnchorArgument;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.phys.AABB;
 
 public final class AutoWorkerCombat {
@@ -48,11 +47,7 @@ public final class AutoWorkerCombat {
 
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack.getItem() instanceof SwordItem) {
-                selected = slot;
-                break;
-            }
-            if (selected < 0 && stack.getItem() instanceof AxeItem) {
+            if (stack.getItem() instanceof AxeItem) {
                 selected = slot;
             }
         }
