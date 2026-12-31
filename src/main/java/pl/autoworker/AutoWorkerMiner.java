@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class AutoWorkerMiner {
     private static BlockPos activeTarget;
@@ -74,7 +75,7 @@ public final class AutoWorkerMiner {
             // Walk toward the selected block instead of abandoning targets outside reach.
             // This is direct steering, not a full A* pathfinder.
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
-                    activeTarget.getX() + 0.5, activeTarget.getY() + 0.5, activeTarget.getZ() + 0.5);
+                    new Vec3(activeTarget.getX() + 0.5, activeTarget.getY() + 0.5, activeTarget.getZ() + 0.5));
             client.options.keyUp.setDown(true);
             client.options.keyJump.setDown(player.horizontalCollision && player.onGround());
             client.gameMode.stopDestroyBlock();
