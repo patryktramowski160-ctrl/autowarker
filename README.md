@@ -1,27 +1,25 @@
 # AutoWorker
 
-Client-side Fabric mod project targeting Minecraft Java Edition 1.21.11.
+Client-side Fabric mod for Minecraft Java Edition **1.21.11**.
 
-## Current implementation
+## Features in this development build
 
-- Open the in-game settings screen with **O**.
-- Select two corners with a wooden axe (left-click and right-click).
-- Enter a block registry ID such as `minecraft:stone`.
-- Toggle mining on and off in the GUI.
-- Scan the selected area near the player and mine matching blocks that are already within normal reach.
-- Select a suitable mining tool from the inventory.
-- Optional player-hitbox avoidance when choosing a block target.
-- Automatically use food from the inventory when the hunger bar is low.
-- Pause mining when a hostile mob approaches; combat is not automated.
+- Open the GUI with **O**.
+- Mark two opposite corners using a wooden axe: left-click for the first corner and right-click for the second.
+- Enter a block registry ID, for example `minecraft:stone`.
+- Toggle automatic mining and optional player-hitbox avoidance in the GUI.
+- Search for matching blocks inside the selected cuboid and steer toward targets that are outside normal mining reach.
+- Select a suitable tool from the inventory based on block destroy speed and correct-tool status.
+- When a hostile monster comes close, pause mining and attempt a basic close-range response.
+- Automatically use food from the inventory when the hunger level is below 18.
+- Save the block ID and GUI toggles in `.minecraft/config/autoworker.properties`.
 
-## Current limitations
+## Important limitations
 
-This is an early development build, not a finished autonomous worker. It does not yet pathfind or walk across the whole selected region; it only mines matching blocks already within reach. Configuration is currently session-only. Multiplayer servers may reject or restrict automated client actions.
+This is an experimental client-side mod, not a fully reliable autonomous pathfinding bot. Movement toward a target currently uses direct steering and a simple jump-on-collision behavior; it is **not** a full A* pathfinder and can get stuck behind terrain, fail to cross gaps, or approach unsafe areas. Player avoidance currently rejects targets whose straight corridor intersects another player's hitbox; it does not calculate a safe route around players. Combat is basic and may not reliably defeat mobs. Test in a single-player world first.
+
+Some multiplayer servers prohibit automation or may reject client actions. Use only where permitted.
 
 ## Build
 
-The GitHub Actions workflow in `.github/workflows/build.yml` is intended to compile the mod with Java 21 and publish a build artifact.
-
-Build verification is still pending.
-
-Latest source changes include fixes for the registry identifier and block lookup APIs. Build verification is being rerun.
+The GitHub Actions workflow builds the mod with Java 21 and uploads the JAR as the `AutoWorker-build` artifact.
