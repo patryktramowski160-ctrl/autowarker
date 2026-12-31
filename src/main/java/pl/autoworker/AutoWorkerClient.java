@@ -44,7 +44,7 @@ public class AutoWorkerClient implements ClientModInitializer {
 
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
             Minecraft client = Minecraft.getInstance();
-            if (world.isClientSide
+            if (world.isClientSide()
                     && player == client.player
                     && player.getItemInHand(hand).is(Items.WOODEN_AXE)) {
                 firstCorner = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
