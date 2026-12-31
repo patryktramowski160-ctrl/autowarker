@@ -1,14 +1,25 @@
 # AutoWorker
 
-Fabric mod for Minecraft Java Edition 1.21.11.
+Client-side Fabric mod project targeting Minecraft Java Edition 1.21.11.
 
-## Planned features
+## Current implementation
 
-- Select a work area with a wooden axe.
-- Configure a target block through the in-game GUI (key: O).
-- Automatically mine the selected block within the selected area.
-- Choose suitable tools from the inventory.
-- Optional player hitbox avoidance.
-- Defensive mob response and automatic eating when hungry.
+- Open the in-game settings screen with **O**.
+- Select two corners with a wooden axe (left-click and right-click).
+- Enter a block registry ID such as `minecraft:stone`.
+- Toggle mining on and off in the GUI.
+- Scan the selected area near the player and mine matching blocks that are already within normal reach.
+- Select a suitable mining tool from the inventory.
+- Optional player-hitbox avoidance when choosing a block target.
+- Automatically use food from the inventory when the hunger bar is low.
+- Pause mining when a hostile mob approaches; combat is not automated.
 
-Implementation and compatibility are still in progress; this repository does not yet contain a finished mod.
+## Current limitations
+
+This is an early development build, not a finished autonomous worker. It does not yet pathfind or walk across the whole selected region; it only mines matching blocks already within reach. Configuration is currently session-only. Multiplayer servers may reject or restrict automated client actions.
+
+## Build
+
+The GitHub Actions workflow in `.github/workflows/build.yml` is intended to compile the mod with Java 21 and publish a build artifact.
+
+Build verification is still pending.
