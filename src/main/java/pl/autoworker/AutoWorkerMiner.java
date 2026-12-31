@@ -3,6 +3,7 @@ package pl.autoworker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -18,6 +19,7 @@ public final class AutoWorkerMiner {
     private static BlockPos activeTarget;
     private static BlockPos startedTarget;
     private static int scanCooldown;
+    private static boolean autoEating;
 
     private AutoWorkerMiner() {}
 
@@ -28,9 +30,11 @@ public final class AutoWorkerMiner {
             return;
         }
 
+        manageFood(client, player);
+
         if (!AutoWorkerConfig.miningEnabled || client.screen != null
-                || !AutoWorkerClient.hasSelection()) {
-            stop(client);
+                || !AutoWorkerClient.hasSelection() || autoEating) {
+            stopMining(client);
             return;
         }
 
@@ -168,12 +172,61 @@ public final class AutoWorkerMiner {
         }
     }
 
-    private static void stop(Minecraft client) {
+    private static void manageFood(Minecraft client, LocalPlayer player) {
+        if (player.getFoodData().getFoodLevel() >= 18) {
+            if (autoEating) {
+                client.options.keyUse.setDown(false);
+                autoEating = false;
+            }
+            return;
+        }
+
+        if (player.isUsingItem()) {
+            if (autoEating) client.options.keyUse.setDown(true);
+            return;
+        }
+
+        Inventory inventory = player.getInventory();
+        int foodSlot = -1;
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && stack.get(DataComponents.FOOD) != null) {
+                foodSlot = slot;
+                break;
+            }
+        }
+
+        if (foodSlot < 0) {
+            if (autoEating) client.options.keyUse.setDown(false);
+            autoEating = false;
+            return;
+        }
+
+        if (foodSlot >= 9) {
+            inventory.pickSlot(foodSlot);
+        } else {
+            inventory.setSelectedSlot(foodSlot);
+        }
+
+        client.options.keyUse.setDown(true);
+        client.gameMode.useItem(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        autoEating = true;
+    }
+
+    private static void stopMining(Minecraft client) {
         if (client.gameMode != null) {
             client.gameMode.stopDestroyBlock();
         }
         activeTarget = null;
         startedTarget = null;
         scanCooldown = 0;
+    }
+
+    private static void stop(Minecraft client) {
+        stopMining(client);
+        if (autoEating) {
+            client.options.keyUse.setDown(false);
+            autoEating = false;
+        }
     }
 }
