@@ -5,56 +5,64 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.item.Items;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import org.lwjgl.glfw.GLFW;
 
 public class AutoWorkerClient implements ClientModInitializer {
-    private static KeyBinding openMenuKey;
+    private static KeyMapping openMenuKey;
     private static BlockPos firstCorner;
     private static BlockPos secondCorner;
 
     @Override
     public void onInitializeClient() {
-        KeyBinding.Category category = KeyBinding.Category.create(
+        KeyMapping.Category category = KeyMapping.Category.create(
                 Identifier.of("autoworker", "general")
         );
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.autoworker.open",
-                InputUtil.Type.KEYSYM,
+                com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_O,
                 category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenuKey.wasPressed()) {
+            while (openMenuKey.consumeClick()) {
                 client.setScreen(new AutoWorkerScreen());
             }
+            AutoWorkerMiner.tick(client);
         });
 
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
-            if (!world.isClient()
-                    || player != MinecraftClient.getInstance().player
-                    || !player.getStackInHand(hand).isOf(Items.WOODEN_AXE)) {
-                return ActionResult.PASS;
+            Minecraft client = Minecraft.getInstance();
+            if (world.isClientSide()
+                    && player == client.player
+                    && player.getItemInHand(hand).is(Items.WOODEN_AXE)) {
+                firstCorner = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+                return InteractionResult.FAIL;
             }
-            firstCorner = pos.toImmutable();
-            return ActionResult.FAIL;
+            return InteractionResult.PASS;
         });
 
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (!world.isClient()
-                    || player != MinecraftClient.getInstance().player
-                    || !player.getStackInHand(hand).isOf(Items.WOODEN_AXE)) {
-                return ActionResult.PASS;
+            Minecraft client = Minecraft.getInstance();
+            if (world.isClientSide()
+                    && player == client.player
+                    && player.getItemInHand(hand).is(Items.WOODEN_AXE)) {
+                BlockPos pos = hitResult.getBlockPos();
+                secondCorner = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+                return InteractionResult.FAIL;
             }
-            secondCorner = hitResult.getBlockPos().toImmutable();
-            return ActionResult.FAIL;
+            return InteractionResult.PASS;
         });
     }
 
@@ -64,5 +72,19 @@ public class AutoWorkerClient implements ClientModInitializer {
 
     public static BlockPos getSecondCorner() {
         return secondCorner;
+    }
+
+    public static boolean hasSelection() {
+        return firstCorner != null && secondCorner != null;
+    }
+
+    public static boolean isInsideSelection(BlockPos pos) {
+        if (!hasSelection()) return false;
+        return pos.getX() >= Math.min(firstCorner.getX(), secondCorner.getX())
+                && pos.getX() <= Math.max(firstCorner.getX(), secondCorner.getX())
+                && pos.getY() >= Math.min(firstCorner.getY(), secondCorner.getY())
+                && pos.getY() <= Math.max(firstCorner.getY(), secondCorner.getY())
+                && pos.getZ() >= Math.min(firstCorner.getZ(), secondCorner.getZ())
+                && pos.getZ() <= Math.max(firstCorner.getZ(), secondCorner.getZ());
     }
 }
