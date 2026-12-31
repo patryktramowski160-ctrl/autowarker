@@ -25,7 +25,7 @@ public class AutoWorkerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyMapping.Category category = KeyMapping.Category.create(
+        KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("autoworker", "general")
         );
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
