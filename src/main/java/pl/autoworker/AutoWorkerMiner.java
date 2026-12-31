@@ -41,7 +41,8 @@ public final class AutoWorkerMiner {
         // Pause instead of automating combat when hostile mobs approach.
         if (!client.level.getEntitiesOfClass(Monster.class,
                 player.getBoundingBox().inflate(6.0)).isEmpty()) {
-            stop(client);
+            AutoWorkerCombat.tick(client, player);
+            stopMining(client);
             return;
         }
 
