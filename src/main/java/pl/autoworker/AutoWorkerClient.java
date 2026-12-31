@@ -25,6 +25,7 @@ public class AutoWorkerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        AutoWorkerConfig.load();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("autoworker", "general")
         );
