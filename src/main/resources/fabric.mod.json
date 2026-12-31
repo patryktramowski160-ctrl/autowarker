@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "autoworker",
+  "version": "${version}",
+  "name": "AutoWorker",
+  "description": "Configurable mining helper for Minecraft 1.21.11.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.autoworker.AutoWorkerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
